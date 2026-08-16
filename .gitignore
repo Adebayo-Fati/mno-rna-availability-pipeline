@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets / local config
+config/config.yaml
+.env
+
+# Data — raw exports, reports, and workbooks are never committed
+data/
+*.xlsx
+*.xlsb
+*.xlsm
+query_log.txt
+
+# Keep the example config and license template tracked
+!config/config.example.yaml

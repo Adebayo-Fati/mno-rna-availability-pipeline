@@ -1,0 +1,298 @@
+database:
+  host: localhost
+  port: 5432
+  name: GMNO_RNA
+  user: postgres
+  password: "changeme"
+
+# Read-only role used by ad-hoc report queries (query/db_query.py) — has SELECT
+# only, no write access, so a bad generated query can't damage the data
+# loaded by pipeline.py.
+database_readonly:
+  host: localhost
+  port: 5432
+  name: GMNO_RNA
+  user: rna_reader
+  password: "changeme"
+
+# Relative paths are resolved against the repo root (one level above this
+# file), so the whole repo can be moved to any machine without edits.
+# Absolute paths are still honored as an override.
+paths:
+  raw_workbook: "data/raw/vendor_export.xlsm"
+  report_workbook: "data/report/gmno_rna_tracker.xlsb"
+  slu_workbook: "data/reference/site_lock_unlock.xlsx"
+  legacy_locked_workbook: "data/reference/legacy_locked_sites.xlsx"
+  report_output_dir: "data/report_output"
+  history_dir: "data/history"
+  # Folder only (not a specific file) — cr_exclusion.py finds each day's two
+  # dated files ("EXCLUSION FOR <date>.xlsx" + "...HOURLY RNA <date>.xlsb")
+  # by fuzzy date match, so nothing here needs updating day to day.
+  cr_dir: "data/change_requests"
+
+# Each raw sheet entry:
+#   technology   : 2G | 3G | 4G | 5G
+#   vendor       : ZTE | Huawei | Nokia
+#   site_col     : Excel column letter for site/node ID (null = derive from cell name)
+#   site_header  : Expected header text for validation (null = no header expected)
+#   cell_col     : Excel column letter for cell name
+#   cell_header  : Expected header text for validation
+#   avail_col    : Excel column letter for availability %
+#   avail_header : Expected header text for validation (null = no header expected)
+#   derive_site  : true = extract site ID from cell name via regex
+
+sheet_mappings:
+
+  "2g zte raw":
+    technology: "2G"
+    vendor: "ZTE"
+    site_col: "I"
+    site_header: "SITE Name"
+    cell_col: "K"
+    cell_header: "BTS Name"
+    avail_col: "N"
+    avail_header: "2G Cell availability"
+    derive_site: false
+    rna_code: "AVAILABILITY"
+
+  "3g zte raw":
+    technology: "3G"
+    vendor: "ZTE"
+    site_col: "I"
+    site_header: "NodeB Name"
+    cell_col: "K"
+    cell_header: "Cell Name"
+    avail_col: "L"
+    avail_header: "U31_3G Cell Availability_901108_12_UROP.RNC-MO"
+    derive_site: false
+    rna_code: "AVAILABILITY"
+
+  "4g zte raw":
+    technology: "4G"
+    vendor: "ZTE"
+    site_col: "I"
+    site_header: "eNodeB CU Name"
+    cell_col: "M"
+    cell_header: "E-UTRAN FDD Cell Name"
+    avail_col: "P"
+    avail_header: "LTE Availability"
+    derive_site: false
+    rna_code: "AVAILABILITY"
+
+  "5g zte raw":
+    technology: "5G"
+    vendor: "ZTE"
+    site_col: null
+    site_header: null
+    cell_col: "K"
+    cell_header: "BTS Name"
+    avail_col: "N"
+    avail_header: null
+    derive_site: true
+    rna_code: "AVAILABILITY"
+
+  "2g ca hw raw":
+    technology: "2G"
+    vendor: "Huawei"
+    site_col: "D"
+    site_header: "GBSC"
+    cell_col: "B"
+    cell_header: "Cell Name"
+    avail_col: "C"
+    avail_header: "Cell Availability"
+    derive_site: false
+    rna_code: "AVAILABILITY"
+
+  "3g hw raw":
+    technology: "3G"
+    vendor: "Huawei"
+    site_col: null
+    site_header: null
+    cell_col: "B"
+    cell_header: "Cell Name"
+    avail_col: "C"
+    avail_header: "Radio Network Availability_R12_xu(%)"
+    derive_site: true
+    rna_code: "AVAILABILITY"
+
+  "4g HW raw":
+    technology: "4G"
+    vendor: "Huawei"
+    site_col: "B"
+    site_header: "eNodeB Name"
+    cell_col: "C"
+    cell_header: "Cell Name"
+    avail_col: "D"
+    avail_header: "Cell Availabilty LTE_2(%)"
+    derive_site: false
+    rna_code: "AVAILABILITY"
+
+  "5g ca hw raw":
+    technology: "5G"
+    vendor: "Huawei"
+    site_col: "D"
+    site_header: "GBSC"
+    cell_col: "B"
+    cell_header: "Cell Name"
+    avail_col: "C"
+    avail_header: "Cell Availability"
+    derive_site: false
+    rna_code: "AVAILABILITY"
+
+  "2g Nokia raw":
+    technology: "2G"
+    vendor: "Nokia"
+    site_col: null
+    site_header: null
+    cell_col: "D"
+    cell_header: "Segment Name"
+    avail_col: "E"
+    avail_header: "RNA_2G_Modified"
+    derive_site: true
+    rna_code: "AVAILABILITY"
+
+  "3g Nokia raw":
+    technology: "3G"
+    vendor: "Nokia"
+    site_col: "D"
+    site_header: "WBTS name"
+    cell_col: "F"
+    cell_header: "WCEL name"
+    avail_col: "G"
+    avail_header: "Cell Availability, excluding blocked by user state (BLU)"
+    derive_site: false
+    rna_code: "AVAILABILITY"
+
+  "4g Nokia raw":
+    technology: "4G"
+    vendor: "Nokia"
+    site_col: "C"
+    site_header: "LNBTS name"
+    cell_col: "D"
+    cell_header: "LNCEL name"
+    avail_col: "E"
+    avail_header: "RNA_Global_Daily_1"
+    derive_site: false
+    rna_code: "AVAILABILITY"
+
+  "5g Nokia raw":
+    technology: "5G"
+    vendor: "Nokia"
+    site_col: "C"
+    site_header: "NRBTS name"
+    cell_col: "D"
+    cell_header: "NRCEL name"
+    avail_col: "E"
+    avail_header: "NR_RNA A"
+    derive_site: false
+    rna_code: "AVAILABILITY"
+
+# TCA is handled separately from the sheet_mappings above. Columns A/B/C
+# ("band 1"/"band 2"/"band 3" headers) are always blank in the source file —
+# the real per-hour values live in 24 consecutive columns starting at
+# first_hour_col (verified against the live workbook: E:AB, each column 1
+# hour after the previous). Bands are derived by averaging 8 hourly columns
+# each: band 1 = 00:00-08:00, band 2 = 08:00-16:00, band 3 = 16:00-00:00.
+# The sheet's own date header is frozen/unmaintained across uploads, so
+# records use the workbook's detected run_date instead, same as every other
+# raw sheet.
+tca_sheet:
+  name: "2G TIME BAND"
+  cell_col: "D"
+  first_hour_col: "E"
+  rna_codes:
+    band_1: "TCA_BAND_1"
+    band_2: "TCA_BAND_2"
+    band_3: "TCA_BAND_3"
+    average: "TCA_AVAILABILITY"
+
+# CA sheets in the report workbook — column positions (0-based).
+# Note: 2G CA / 3G CA / 4G CA / TCA all have an unmapped "Enterprise" column
+# between classification/town_cat and status — everything after it is shifted
+# by one position relative to what an "Enterprise"-less layout would suggest.
+# swap_date / ceo_ncc_site / tech_type_config / rto / ihs_managed / site_type
+# have no corresponding column in this workbook version and are intentionally
+# left unmapped (dim_site/dim_cell will store NULL for these).
+# No "vendor" mapping here: the CA/TCA sheets don't carry a Vendor column —
+# vendor is sourced only from sheet_mappings' per-raw-sheet tag (reliable —
+# e.g. "2g zte raw" -> ZTE) and backfilled onto dim_cell in
+# load_daily_availability(). If a real Vendor column ever exists in the CA
+# sheets, add "vendor: <col>" back here.
+ca_sheet_mappings:
+  "2G CA":
+    technology: "2G"
+    site_id: 0
+    cell_id: 1
+    controller: 2
+    classification: 3
+    town_cat: 5
+    status: 6
+    site_owner: 7
+    sub_vendor: 8
+    city: 9
+    lga: 10
+    state: 11
+    region: 12
+    zone: 13
+    sub_zone: 14
+
+  "TCA":
+    technology: "2G"
+    site_id: 0
+    cell_id: 1
+    controller: 2
+    classification: 3
+    status: 5
+    site_owner: 6
+    city: 7
+    lga: 8
+    state: 9
+    region: 10
+    zone: 11
+    sub_zone: 12
+
+  "3G CA":
+    technology: "3G"
+    site_id: 0
+    cell_id: 1
+    controller: 2
+    classification: 3
+    town_cat: 4
+    status: 6
+    site_owner: 7
+    city: 8
+    lga: 9
+    state: 10
+    region: 11
+    zone: 12
+    sub_zone: 13
+
+  "4G CA":
+    technology: "4G"
+    site_id: 0
+    cell_id: 1
+    classification: 2
+    town_cat: 3
+    status: 5
+    site_owner: 6
+    city: 7
+    lga: 8
+    state: 9
+    region: 10
+    zone: 11
+    sub_zone: 12
+
+  "5G CA":
+    technology: "5G"
+    site_id: 0
+    cell_id: 1
+    classification: 2
+    town_cat: 3
+    status: 4
+    site_owner: 5
+    city: 6
+    lga: 7
+    state: 8
+    region: 9
+    zone: 10
+    sub_zone: 11
